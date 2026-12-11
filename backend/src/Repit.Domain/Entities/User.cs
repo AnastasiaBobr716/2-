@@ -1,0 +1,30 @@
+using Repit.Domain.Enums;
+
+namespace Repit.Domain.Entities;
+
+/// <summary>
+/// Пользователь приложения.
+/// </summary>
+public class User
+{
+    /// <summary>Уникальный идентификатор.</summary>
+    public int Id { get; set; }
+
+    /// <summary>Имя.</summary>
+    public string FirstName { get; set; } = string.Empty;
+
+    /// <summary>Фамилия.</summary>
+    public string LastName { get; set; } = string.Empty;
+
+    /// <summary>Адрес электронной почты.</summary>
+    public string Email { get; set; } = string.Empty;
+
+    /// <summary>Роль пользователя.</summary>
+    public UserRole Role { get; set; }
+
+    /// <summary>Дата создания записи (UTC).</summary>
+    public DateTime CreatedAt { get; set; }
+
+    /// <summary>Признак активности.</summary>
+    public bool IsActive { get; set; }
+}
