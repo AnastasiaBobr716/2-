@@ -1,13 +1,22 @@
 # Dependencies
 /node_modules
+/frontend/node_modules
 
 # Build output
 /dist
 /out-tsc
 /bazel-out
+/frontend/dist
+/frontend/out-tsc
 
 # Angular cache
 /.angular/cache
+/frontend/.angular/cache
+
+# .NET build output
+**/bin/
+**/obj/
+/backend/.vs/
 
 # Logs
 npm-debug.log*
@@ -17,6 +26,7 @@ yarn-error.log*
 
 # IDE
 /.idea
+/.vs
 /.vscode/*
 !/.vscode/extensions.json
 /.project
@@ -32,3 +42,4 @@ Thumbs.db
 
 # Tests
 /coverage
+/backend/TestResults/

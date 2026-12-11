@@ -1,0 +1,78 @@
+@Repit_Presentation_HostAddress = http://localhost:5000
+
+### Список пользователей (страница)
+GET {{Repit_Presentation_HostAddress}}/api/users?page=1&pageSize=10
+Accept: application/json
+
+### Поиск пользователей
+GET {{Repit_Presentation_HostAddress}}/api/users?search=иван
+Accept: application/json
+
+### Пользователь по ID
+GET {{Repit_Presentation_HostAddress}}/api/users/1
+Accept: application/json
+
+### Создать пользователя
+POST {{Repit_Presentation_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Ольга",
+  "lastName": "Смирнова",
+  "email": "olga.smirnova@example.com",
+  "role": "User"
+}
+
+### Обновить пользователя
+PUT {{Repit_Presentation_HostAddress}}/api/users/1
+Content-Type: application/json
+
+{
+  "firstName": "Иван",
+  "lastName": "Петров",
+  "email": "ivan.petrov@example.com",
+  "role": "Admin",
+  "isActive": true
+}
+
+### Удалить пользователя
+DELETE {{Repit_Presentation_HostAddress}}/api/users/5
+
+### Список продуктов
+GET {{Repit_Presentation_HostAddress}}/api/products?page=1&pageSize=10
+Accept: application/json
+
+### Создать продукт
+POST {{Repit_Presentation_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Гантели",
+  "description": "Разборные гантели 2x10 кг",
+  "price": 5990,
+  "category": "Electronics",
+  "inStock": true
+}
+
+### Список упражнений
+GET {{Repit_Presentation_HostAddress}}/api/exercises?page=1&pageSize=50
+Accept: application/json
+
+### Создать упражнение
+POST {{Repit_Presentation_HostAddress}}/api/exercises
+Content-Type: application/json
+
+{
+  "name": "Выпады",
+  "description": "Выпады с гантелями",
+  "sets": 3,
+  "reps": 12,
+  "weight": 10
+}
+
+### Переключить статус выполнения
+PATCH {{Repit_Presentation_HostAddress}}/api/exercises/4/toggle-complete
+Accept: application/json
+
+### Удалить упражнение
+DELETE {{Repit_Presentation_HostAddress}}/api/exercises/4
