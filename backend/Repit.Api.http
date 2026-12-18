@@ -1,0 +1,103 @@
+@Repit_Presentation_HostAddress = http://localhost:5000
+
+### ── Авторизация (ЛР5) ─────────────────────────────────────────
+### Вход: выставляет HttpOnly-cookie access_token (демо-админ из 04_auth_schema.sql)
+# @name login
+POST {{Repit_Presentation_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@repit.local",
+  "password": "admin123"
+}
+
+### Текущий пользователь (нужна cookie access_token)
+GET {{Repit_Presentation_HostAddress}}/api/auth/me
+Accept: application/json
+
+### Выход: очищает cookie access_token
+POST {{Repit_Presentation_HostAddress}}/api/auth/logout
+
+### Примечание: все POST/PUT/PATCH/DELETE ниже требуют cookie access_token,
+### полученную после входа. GET-запросы публичны ([AllowAnonymous]).
+### Запись пользователей доступна только роли Admin (иначе 403).
+
+### ── Пользователи ──────────────────────────────────────────────
+### Список пользователей (страница)
+GET {{Repit_Presentation_HostAddress}}/api/users?page=1&pageSize=10
+Accept: application/json
+
+### Поиск пользователей
+GET {{Repit_Presentation_HostAddress}}/api/users?search=иван
+Accept: application/json
+
+### Пользователь по ID
+GET {{Repit_Presentation_HostAddress}}/api/users/1
+Accept: application/json
+
+### Создать пользователя (только Admin)
+POST {{Repit_Presentation_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Ольга",
+  "lastName": "Смирнова",
+  "email": "olga.smirnova@example.com",
+  "role": "User"
+}
+
+### Обновить пользователя (только Admin)
+PUT {{Repit_Presentation_HostAddress}}/api/users/1
+Content-Type: application/json
+
+{
+  "firstName": "Иван",
+  "lastName": "Петров",
+  "email": "ivan.petrov@example.com",
+  "role": "Admin",
+  "isActive": true
+}
+
+### Удалить пользователя (только Admin)
+DELETE {{Repit_Presentation_HostAddress}}/api/users/5
+
+### ── Продукты ──────────────────────────────────────────────────
+### Список продуктов
+GET {{Repit_Presentation_HostAddress}}/api/products?page=1&pageSize=10
+Accept: application/json
+
+### Создать продукт (любая аутентифицированная роль)
+POST {{Repit_Presentation_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Гантели",
+  "description": "Разборные гантели 2x10 кг",
+  "price": 5990,
+  "category": "Electronics",
+  "inStock": true
+}
+
+### ── Упражнения ────────────────────────────────────────────────
+### Список упражнений
+GET {{Repit_Presentation_HostAddress}}/api/exercises?page=1&pageSize=50
+Accept: application/json
+
+### Создать упражнение (user_id берётся из JWT, не из тела запроса)
+POST {{Repit_Presentation_HostAddress}}/api/exercises
+Content-Type: application/json
+
+{
+  "name": "Выпады",
+  "description": "Выпады с гантелями",
+  "sets": 3,
+  "reps": 12,
+  "weight": 10
+}
+
+### Переключить статус выполнения
+PATCH {{Repit_Presentation_HostAddress}}/api/exercises/4/toggle-complete
+Accept: application/json
+
+### Удалить упражнение
+DELETE {{Repit_Presentation_HostAddress}}/api/exercises/4

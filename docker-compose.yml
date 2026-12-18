@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: repit-postgres
+    environment:
+      POSTGRES_DB: repit
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      # ICU-локаль ru-RU доступна в официальном образе PostgreSQL 16 без
+      # генерации системных локалей и обеспечивает корректную сортировку кириллицы.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=icu --icu-locale=ru-RU"
+    ports:
+      - "5432:5432"
+    volumes:
+      - repit-pgdata:/var/lib/postgresql/data
+      # В initdb.d монтируются только скрипты создания и наполнения БД.
+      # 99_drop_all.sql не автозапускается (иначе таблицы были бы удалены сразу после seed).
+      - ./backend/db/01_create_database.sql:/docker-entrypoint-initdb.d/01_create_database.sql:ro
+      - ./backend/db/02_schema.sql:/docker-entrypoint-initdb.d/02_schema.sql:ro
+      - ./backend/db/03_seed_demo.sql:/docker-entrypoint-initdb.d/03_seed_demo.sql:ro
+      - ./backend/db/04_auth_schema.sql:/docker-entrypoint-initdb.d/04_auth_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d repit"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  repit-pgdata:
