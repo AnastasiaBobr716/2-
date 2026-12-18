@@ -24,17 +24,17 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_DB: repit_test
-          POSTGRES_USER: postgres
+          POSTGRES_USER: ${{ secrets.TEST_DB_USERNAME }}
           POSTGRES_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d repit_test"
+          --health-cmd "pg_isready -U ${{ secrets.TEST_DB_USERNAME }} -d repit_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
     env:
-      TEST_DATABASE_CONNECTION: Host=localhost;Port=5432;Database=repit_test;Username=postgres;Password=${{ secrets.TEST_DB_PASSWORD }}
+      TEST_DATABASE_CONNECTION: Host=localhost;Port=5432;Database=repit_test;Username=${{ secrets.TEST_DB_USERNAME }};Password=${{ secrets.TEST_DB_PASSWORD }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
