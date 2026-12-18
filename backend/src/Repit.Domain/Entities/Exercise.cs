@@ -1,12 +1,18 @@
 namespace Repit.Domain.Entities;
 
 /// <summary>
-/// Упражнение тренировки.
+/// Упражнение тренировки. Привязано к пользователю-владельцу (UserId).
 /// </summary>
 public class Exercise
 {
     /// <summary>Уникальный идентификатор.</summary>
     public int Id { get; set; }
+
+    /// <summary>Идентификатор пользователя-владельца (FK → users.id).</summary>
+    public int UserId { get; set; }
+
+    /// <summary>Пользователь-владелец (навигационное свойство EF).</summary>
+    public User? User { get; set; }
 
     /// <summary>Название упражнения.</summary>
     public string Name { get; set; } = string.Empty;

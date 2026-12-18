@@ -27,4 +27,7 @@ public class User
 
     /// <summary>Признак активности.</summary>
     public bool IsActive { get; set; }
+
+    /// <summary>Упражнения пользователя (навигационное свойство EF).</summary>
+    public ICollection<Exercise> Exercises { get; set; } = new List<Exercise>();
 }

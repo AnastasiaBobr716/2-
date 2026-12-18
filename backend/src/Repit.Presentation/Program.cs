@@ -8,7 +8,6 @@ using Repit.Domain.Interfaces;
 using Repit.Domain.Services;
 using Repit.Infrastructure.Configuration;
 using Repit.Infrastructure.Persistence;
-using Repit.Infrastructure.Repositories;
 using Repit.Presentation.Common;
 using Repit.Presentation.Middleware;
 using Repit.Presentation.Swagger;
@@ -59,7 +58,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Repit API",
         Version = "v1",
-        Description = "API приложения фитнес-трекинга repit (Лабораторная работа №3)."
+        Description = "API приложения фитнес-трекинга repit (Лабораторная работа №4)."
     });
 
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
@@ -83,13 +82,10 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod());
 });
 
-// Dependency Injection
-builder.Services.AddSingleton<InMemoryDataStore>();
+// === Persistence: PostgreSQL (EF Core + raw Npgsql) ===
+builder.Services.AddRepitStorage(builder.Configuration);
 
-builder.Services.AddScoped<IUserRepository, MockUserRepository>();
-builder.Services.AddScoped<IProductRepository, MockProductRepository>();
-builder.Services.AddScoped<IExerciseRepository, MockExerciseRepository>();
-
+// Доменные сервисы
 builder.Services.AddScoped<IUserDomainService, UserDomainService>();
 builder.Services.AddScoped<IExerciseDomainService, ExerciseDomainService>();
 
