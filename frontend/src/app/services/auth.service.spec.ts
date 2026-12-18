@@ -5,31 +5,30 @@ import {
   provideHttpClientTesting
 } from '@angular/common/http/testing';
 import { AuthService } from './auth.service';
-import { IUser } from '../models/user.model';
+import { IUser, UserRole } from '../models/user.model';
 
 describe('AuthService', () => {
-  let service: AuthService;
-  let http: HttpTestingController;
-
-  const user = {
+  const user: IUser = {
     id: 7,
     firstName: 'Анна',
     lastName: 'Иванова',
     email: 'anna@example.test',
-    role: 'User'
-  } as IUser;
+    role: UserRole.User,
+    createdAt: new Date(),
+    isActive: true
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()]
     });
-    service = TestBed.inject(AuthService);
-    http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
 
   it('sets current user and login state after successful login', fakeAsync(() => {
+    const service = TestBed.inject(AuthService);
+    const http = TestBed.inject(HttpTestingController);
     flushMicrotasks();
     http.expectOne('http://localhost:5000/api/auth/me')
       .flush({ success: false }, { status: 401, statusText: 'Unauthorized' });
@@ -46,10 +45,12 @@ describe('AuthService', () => {
     request.flush({ success: true, data: user });
     expect(service.isLoggedIn()).toBeTrue();
     expect(service.currentUser()).toEqual(user);
-    expect(service.role()).toBe('User');
+    expect(service.role()).toBe(UserRole.User);
   }));
 
   it('clears current user after logout', fakeAsync(() => {
+    const service = TestBed.inject(AuthService);
+    const http = TestBed.inject(HttpTestingController);
     flushMicrotasks();
     http.expectOne('http://localhost:5000/api/auth/me')
       .flush({ success: false }, { status: 401, statusText: 'Unauthorized' });
@@ -68,6 +69,8 @@ describe('AuthService', () => {
   }));
 
   it('resets authentication state when session refresh fails', fakeAsync(() => {
+    const service = TestBed.inject(AuthService);
+    const http = TestBed.inject(HttpTestingController);
     flushMicrotasks();
     http.expectOne('http://localhost:5000/api/auth/me')
       .flush({ message: 'Unauthorized' }, {
