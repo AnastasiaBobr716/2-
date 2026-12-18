@@ -1,0 +1,32 @@
+erDiagram
+    users ||--o{ exercises : "владеет"
+    users {
+        serial id PK
+        varchar first_name
+        varchar last_name
+        varchar email UK
+        int role
+        timestamptz created_at
+        boolean is_active
+    }
+    products {
+        serial id PK
+        varchar name
+        text description
+        numeric price
+        int category
+        boolean in_stock
+        timestamptz created_at
+    }
+    exercises {
+        serial id PK
+        int user_id FK
+        varchar name
+        text description
+        int sets
+        int reps
+        int weight
+        int duration
+        boolean is_completed
+        timestamptz completed_at
+    }
