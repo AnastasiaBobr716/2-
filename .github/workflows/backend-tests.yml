@@ -7,6 +7,7 @@ on:
       - main
   push:
     branches:
+      - lab6-final
       - lab5
       - main
   workflow_dispatch:
