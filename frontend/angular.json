@@ -92,9 +92,7 @@
               "src/styles.scss"
             ],
             "scripts": [],
-            "include": [
-              "src/**/*.spec.ts"
-            ]
+            "main": "src/test.ts"
           }
         }
       }
