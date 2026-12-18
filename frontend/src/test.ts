@@ -6,21 +6,10 @@ import {
   platformBrowserDynamicTesting
 } from '@angular/platform-browser-dynamic/testing';
 
-declare const require: {
-  context(
-    path: string,
-    deep?: boolean,
-    filter?: RegExp
-  ): {
-    keys(): string[];
-    (id: string): unknown;
-  };
-};
-
 getTestBed().initTestEnvironment(
   BrowserDynamicTestingModule,
   platformBrowserDynamicTesting()
 );
 
-const specContext = require.context('./', true, /\.spec\.ts$/);
-specContext.keys().forEach(specContext);
+// Keep test entry points explicit so Karma cannot silently run zero specs.
+import './app/services/auth.service.spec';
