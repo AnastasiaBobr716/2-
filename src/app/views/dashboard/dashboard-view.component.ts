@@ -6,19 +6,23 @@ import { ExerciseService } from '../../services/exercise.service';
 import { IExerciseCreateRequest } from '../../models/exercise.model';
 
 @Component({
+  // Селектор страницы тренировок.
   selector: 'app-dashboard-view',
   standalone: true,
   imports: [CommonModule, FormsModule],
   providers: [ExerciseListViewModel],
   template: `
+    <!-- Заголовок сообщает пользователю, что это его ежедневная панель. -->
     <div class="dashboard-container">
       <header class="dashboard-header">
         <h1 class="dashboard-title">Сегодня</h1>
         <p class="dashboard-subtitle">Добро пожаловать, Алексей!</p>
       </header>
 
+      <!-- Основные карточки занимают широкую колонку, метрики — боковую. -->
       <div class="dashboard-grid">
         <div class="dashboard-main">
+          <!-- Краткий итог плана на день и выполненный объём. -->
           <div class="card workout-card">
             <div class="card-header">
               <h2 class="card-title">Тренировка завершена</h2>
@@ -30,6 +34,7 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
             <p class="progress-text">4 / 4 упражнений выполнено</p>
           </div>
 
+          <!-- Недельная шкала визуально показывает серию активности. -->
           <div class="card activity-card">
             <div class="card-header">
               <h2 class="card-title">Активность за неделю</h2>
@@ -45,14 +50,17 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
             </div>
           </div>
 
+          <!-- Карточка со списком упражнений и формой добавления. -->
           <div class="card exercises-card">
             <div class="card-header">
               <h2 class="card-title">Упражнения</h2>
+              <!-- Кнопка переключает отображение формы создания. -->
               <button class="btn-add" (click)="viewModel.openAddForm()" title="Добавить упражнение">
                 <span class="plus-icon">+</span>
               </button>
             </div>
 
+            <!-- Форма связана с моделью через двусторонний ngModel. -->
             <div class="add-form" *ngIf="viewModel.showAddForm">
               <div class="form-group">
                 <label class="form-label">Название</label>
@@ -78,6 +86,7 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
               </div>
             </div>
 
+            <!-- Каждое упражнение получает свои данные и состояние выполнения. -->
             <div class="exercises-list" *ngIf="!viewModel.showAddForm">
               <div class="exercise-item" *ngFor="let exercise of viewModel.exercises" [class.completed]="exercise.isCompleted">
                 <button class="btn-check" (click)="toggleComplete(exercise.id)" [class.checked]="exercise.isCompleted">
@@ -92,6 +101,7 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
                   <span class="exercise-weight" *ngIf="exercise.weight">{{ exercise.weight }} кг</span>
                 </div>
               </div>
+              <!-- Пустое состояние подсказывает, как добавить первую запись. -->
               <div class="exercises-empty" *ngIf="viewModel.exercises.length === 0">
                 Нет упражнений. Нажмите + чтобы добавить.
               </div>
@@ -99,6 +109,7 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
           </div>
         </div>
 
+        <!-- Сводные метрики вынесены в отдельную колонку. -->
         <aside class="dashboard-sidebar">
           <div class="card metric-card">
             <div class="metric-value">24</div>
@@ -117,6 +128,7 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
     </div>
   `,
   styles: [`
+    /* Ограничивает ширину страницы и задаёт внешние отступы. */
     .dashboard-container {
       padding: 24px;
       max-width: 1200px;
@@ -140,6 +152,7 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
       margin: 0;
     }
 
+    /* Сетка главной области и метрик; на мобильном станет одной колонкой. */
     .dashboard-grid {
       display: grid;
       grid-template-columns: 1fr 280px;
@@ -158,6 +171,7 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
       gap: 16px;
     }
 
+    /* Общие стили карточек и их заголовков. */
     .card {
       background: #ffffff;
       border-radius: 16px;
@@ -180,6 +194,7 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
       margin: 0;
     }
 
+    /* Стили прогресса тренировки и бейджей статуса. */
     .badge {
       padding: 4px 12px;
       border-radius: 20px;
@@ -218,6 +233,7 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
       margin: 0;
     }
 
+    /* Визуализация дней недели и выбранных дней активности. */
     .week-scale {
       display: flex;
       justify-content: space-between;
@@ -279,6 +295,7 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
       color: #64748b;
     }
 
+    /* Контролы формы, кнопки и список упражнений. */
     .btn-add {
       width: 36px;
       height: 36px;
@@ -481,6 +498,7 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
       font-size: 14px;
     }
 
+    /* На узком экране метрики переходят под основное содержимое. */
     @media (max-width: 768px) {
       .dashboard-grid {
         grid-template-columns: 1fr;
@@ -498,7 +516,9 @@ import { IExerciseCreateRequest } from '../../models/exercise.model';
     }
   `]
 })
+// Страница связывает шаблон с ViewModel списка упражнений.
 export class DashboardViewComponent implements OnInit {
+  // Данные семи дней, отображаемые недельной шкалой.
   weekDays = [
     { label: 'П', name: 'Пн', active: true },
     { label: 'В', name: 'Вт', active: true },
@@ -509,6 +529,7 @@ export class DashboardViewComponent implements OnInit {
     { label: 'В', name: 'Вс', active: true }
   ];
 
+  // Начальные значения формы добавления упражнения.
   newExercise: IExerciseCreateRequest = {
     name: '',
     description: '',
@@ -517,20 +538,25 @@ export class DashboardViewComponent implements OnInit {
   };
 
   constructor(
+    // ViewModel хранит и изменяет состояние списка.
     public viewModel: ExerciseListViewModel,
+    // Сервис доступен для взаимодействия страницы с данными упражнений.
     private exerciseService: ExerciseService
   ) {}
 
+  // При открытии страницы загружаем список упражнений.
   ngOnInit(): void {
     this.viewModel.loadExercisesAsync();
   }
 
+  // Не отправляем форму с пустым названием; после попытки сбрасываем поля.
   async addExercise(): Promise<void> {
     if (!this.newExercise.name.trim()) return;
     await this.viewModel.addExerciseAsync(this.newExercise);
     this.newExercise = { name: '', description: '', sets: 3, reps: 12 };
   }
 
+  // Делегирует переключение статуса ViewModel.
   async toggleComplete(id: number): Promise<void> {
     await this.viewModel.toggleCompleteAsync(id);
   }

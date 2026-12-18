@@ -6,11 +6,14 @@ import { UserService } from '../services/user.service';
 import { BaseViewModel } from './base.viewmodel';
 
 @Injectable()
+// Хранит состояние таблицы пользователей и выполняет её CRUD-операции.
 export class UserListViewModel extends BaseViewModel implements OnDestroy {
+  // Subject-ы предоставляют реактивный список и строку поиска.
   private _usersSubject = new BehaviorSubject<IUser[]>([]);
   private _searchQuerySubject = new BehaviorSubject<string>('');
   private _destroy$ = new Subject<void>();
 
+  // Observable-ы доступны компоненту только для чтения.
   readonly users$: Observable<IUser[]> = this._usersSubject.asObservable();
   readonly searchQuery$: Observable<string> = this._searchQuerySubject.asObservable();
 
@@ -26,6 +29,7 @@ export class UserListViewModel extends BaseViewModel implements OnDestroy {
     return this._searchQuerySubject.value;
   }
 
+  // Загружает текущий набор пользователей из сервиса.
   async loadUsersAsync(): Promise<void> {
     this.setLoading(true);
     this.clearError();
@@ -41,6 +45,7 @@ export class UserListViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Пустой запрос показывает исходный список, иначе выполняется фильтрация.
   async searchUsersAsync(query: string): Promise<void> {
     this._searchQuerySubject.next(query);
     if (!query.trim()) {
@@ -61,6 +66,7 @@ export class UserListViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Удаляет пользователя и после успеха загружает обновлённый список.
   async deleteUserAsync(id: number): Promise<void> {
     this.setLoading(true);
     this.clearError();
@@ -76,6 +82,7 @@ export class UserListViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Добавляет пользователя и синхронизирует список с сервисом.
   async createUserAsync(request: IUserCreateRequest): Promise<void> {
     this.setLoading(true);
     this.clearError();
@@ -91,6 +98,7 @@ export class UserListViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Сохраняет изменённого пользователя и обновляет список.
   async updateUserAsync(request: IUserUpdateRequest): Promise<void> {
     this.setLoading(true);
     this.clearError();
@@ -106,6 +114,7 @@ export class UserListViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Завершает Subject-ы, освобождая реактивное состояние компонента.
   ngOnDestroy(): void {
     this._destroy$.next();
     this._destroy$.complete();

@@ -5,11 +5,14 @@ import { ExerciseService } from '../services/exercise.service';
 import { BaseViewModel } from './base.viewmodel';
 
 @Injectable()
+// Управляет упражнениями, формой добавления и состоянием списка на панели.
 export class ExerciseListViewModel extends BaseViewModel implements OnDestroy {
+  // Subject-ы хранят список упражнений и видимость формы.
   private _exercisesSubject = new BehaviorSubject<IExercise[]>([]);
   private _showAddFormSubject = new BehaviorSubject<boolean>(false);
   private _destroy$ = new Subject<void>();
 
+  // Публичные Observable используются компонентом для подписки на обновления.
   readonly exercises$: Observable<IExercise[]> = this._exercisesSubject.asObservable();
   readonly showAddForm$: Observable<boolean> = this._showAddFormSubject.asObservable();
 
@@ -25,6 +28,7 @@ export class ExerciseListViewModel extends BaseViewModel implements OnDestroy {
     return this._showAddFormSubject.value;
   }
 
+  // Вычисляемые свойства позволяют шаблону получить актуальный прогресс.
   get completedCount(): number {
     return this.exercises.filter(e => e.isCompleted).length;
   }
@@ -34,10 +38,12 @@ export class ExerciseListViewModel extends BaseViewModel implements OnDestroy {
   }
 
   get progressPercent(): number {
+    // При пустом списке прогресс равен нулю, чтобы не делить на ноль.
     if (this.totalCount === 0) return 0;
     return Math.round((this.completedCount / this.totalCount) * 100);
   }
 
+  // Загружает список через сервис и отражает состояние операции в базовой модели.
   async loadExercisesAsync(): Promise<void> {
     this.setLoading(true);
     this.clearError();
@@ -53,6 +59,7 @@ export class ExerciseListViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Создаёт упражнение, перечитывает список и закрывает форму при успехе.
   async addExerciseAsync(request: IExerciseCreateRequest): Promise<void> {
     this.setLoading(true);
     this.clearError();
@@ -69,6 +76,7 @@ export class ExerciseListViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Переключает выполнение и заменяет обновлённый элемент в локальном списке.
   async toggleCompleteAsync(id: number): Promise<void> {
     this.clearError();
     try {
@@ -84,6 +92,7 @@ export class ExerciseListViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Удаляет упражнение, затем синхронизирует список с сервисом.
   async deleteExerciseAsync(id: number): Promise<void> {
     this.setLoading(true);
     this.clearError();
@@ -99,14 +108,17 @@ export class ExerciseListViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Открывает форму добавления, не меняя сам список.
   openAddForm(): void {
     this._showAddFormSubject.next(true);
   }
 
+  // Скрывает форму добавления.
   hideAddForm(): void {
     this._showAddFormSubject.next(false);
   }
 
+  // Завершает поток событий при уничтожении ViewModel.
   ngOnDestroy(): void {
     this._destroy$.next();
     this._destroy$.complete();

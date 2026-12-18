@@ -7,7 +7,9 @@ import { BaseApiService } from './base-api.service';
 @Injectable({
   providedIn: 'root'
 })
+// Локальный mock-сервис пользователей с тем же API-подходом, что и у серверной версии.
 export class UserService extends BaseApiService {
+  // Начальные пользователи нужны для демонстрации списка и операций над ним.
   private mockUsers: IUser[] = [
     {
       id: 1,
@@ -56,8 +58,10 @@ export class UserService extends BaseApiService {
     }
   ];
 
+  // Id следующего пользователя после пяти начальных записей.
   private nextId = 6;
 
+  // Возвращает страницу с текущими пользователями.
   getUsersAsync(): Observable<IApiResponse<IPaginatedResponse<IUser>>> {
     const response: IPaginatedResponse<IUser> = {
       items: [...this.mockUsers],
@@ -68,6 +72,7 @@ export class UserService extends BaseApiService {
     return this.simulateNetworkDelay(this.createSuccessResponse(response, 'Пользователи загружены'));
   }
 
+  // Загружает пользователя по id или формирует ошибку NOT_FOUND.
   getUserByIdAsync(id: number): Observable<IApiResponse<IUser>> {
     const user = this.mockUsers.find(u => u.id === id);
     if (!user) {
@@ -78,6 +83,7 @@ export class UserService extends BaseApiService {
     return this.simulateNetworkDelay(this.createSuccessResponse(user, 'Пользователь найден'));
   }
 
+  // Создаёт активного пользователя с текущей датой регистрации.
   createUserAsync(request: IUserCreateRequest): Observable<IApiResponse<IUser>> {
     const newUser: IUser = {
       id: this.nextId++,
@@ -89,6 +95,7 @@ export class UserService extends BaseApiService {
     return this.simulateNetworkDelay(this.createSuccessResponse(newUser, 'Пользователь создан'));
   }
 
+  // Обновляет переданные свойства пользователя, не затирая остальные.
   updateUserAsync(request: IUserUpdateRequest): Observable<IApiResponse<IUser>> {
     const index = this.mockUsers.findIndex(u => u.id === request.id);
     if (index === -1) {
@@ -100,6 +107,7 @@ export class UserService extends BaseApiService {
     return this.simulateNetworkDelay(this.createSuccessResponse(this.mockUsers[index], 'Пользователь обновлён'));
   }
 
+  // Удаляет пользователя после проверки его наличия.
   deleteUserAsync(id: number): Observable<IApiResponse<boolean>> {
     const index = this.mockUsers.findIndex(u => u.id === id);
     if (index === -1) {
@@ -111,6 +119,7 @@ export class UserService extends BaseApiService {
     return this.simulateNetworkDelay(this.createSuccessResponse(true, 'Пользователь удалён'));
   }
 
+  // Ищет пользователя по имени, фамилии или email без учёта регистра.
   searchUsersAsync(query: string): Observable<IApiResponse<IUser[]>> {
     const filtered = this.mockUsers.filter(u =>
       u.firstName.toLowerCase().includes(query.toLowerCase()) ||

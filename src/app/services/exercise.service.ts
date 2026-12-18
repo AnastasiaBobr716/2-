@@ -7,7 +7,9 @@ import { BaseApiService } from './base-api.service';
 @Injectable({
   providedIn: 'root'
 })
+// Демонстрационная реализация CRUD для упражнений без подключения к серверу.
 export class ExerciseService extends BaseApiService {
+  // Начальные записи позволяют сразу увидеть заполненный список тренировок.
   private mockExercises: IExercise[] = [
     {
       id: 1,
@@ -48,8 +50,10 @@ export class ExerciseService extends BaseApiService {
     }
   ];
 
+  // Следующий id назначается при создании новой записи.
   private nextId = 5;
 
+  // Возвращает список упражнений в формате ответа с пагинацией.
   getExercisesAsync(): Observable<IApiResponse<IPaginatedResponse<IExercise>>> {
     const response: IPaginatedResponse<IExercise> = {
       items: [...this.mockExercises],
@@ -60,6 +64,7 @@ export class ExerciseService extends BaseApiService {
     return this.simulateNetworkDelay(this.createSuccessResponse(response, 'Упражнения загружены'));
   }
 
+  // Ищет упражнение по id и сообщает NOT_FOUND, если его нет в списке.
   getExerciseByIdAsync(id: number): Observable<IApiResponse<IExercise>> {
     const exercise = this.mockExercises.find(e => e.id === id);
     if (!exercise) {
@@ -70,6 +75,7 @@ export class ExerciseService extends BaseApiService {
     return this.simulateNetworkDelay(this.createSuccessResponse(exercise, 'Упражнение найдено'));
   }
 
+  // Создаёт незавершённое упражнение и добавляет его в локальный список.
   createExerciseAsync(request: IExerciseCreateRequest): Observable<IApiResponse<IExercise>> {
     const newExercise: IExercise = {
       id: this.nextId++,
@@ -80,6 +86,7 @@ export class ExerciseService extends BaseApiService {
     return this.simulateNetworkDelay(this.createSuccessResponse(newExercise, 'Упражнение создано'));
   }
 
+  // Заменяет переданные поля найденного упражнения, сохраняя остальные.
   updateExerciseAsync(request: IExerciseUpdateRequest): Observable<IApiResponse<IExercise>> {
     const index = this.mockExercises.findIndex(e => e.id === request.id);
     if (index === -1) {
@@ -91,6 +98,7 @@ export class ExerciseService extends BaseApiService {
     return this.simulateNetworkDelay(this.createSuccessResponse(this.mockExercises[index], 'Упражнение обновлено'));
   }
 
+  // Удаляет запись по индексу после проверки существования.
   deleteExerciseAsync(id: number): Observable<IApiResponse<boolean>> {
     const index = this.mockExercises.findIndex(e => e.id === id);
     if (index === -1) {
@@ -102,6 +110,7 @@ export class ExerciseService extends BaseApiService {
     return this.simulateNetworkDelay(this.createSuccessResponse(true, 'Упражнение удалено'));
   }
 
+  // Переключает статус выполнения и обновляет время завершения.
   toggleExerciseCompleteAsync(id: number): Observable<IApiResponse<IExercise>> {
     const index = this.mockExercises.findIndex(e => e.id === id);
     if (index === -1) {

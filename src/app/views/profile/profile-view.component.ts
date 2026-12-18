@@ -2,11 +2,14 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
+  // Селектор страницы профиля.
   selector: 'app-profile-view',
   standalone: true,
   imports: [CommonModule],
   template: `
+    <!-- Профиль собран из отдельных карточек с личными данными и прогрессом. -->
     <div class="profile-container">
+      <!-- Имя, инициалы и статус пользователя. -->
       <div class="card profile-card">
         <div class="profile-header">
           <div class="avatar">АК</div>
@@ -17,6 +20,7 @@ import { CommonModule } from '@angular/common';
         </div>
       </div>
 
+      <!-- Контактные данные профиля. -->
       <div class="card personal-data-card">
         <h2 class="card-title">Личные данные</h2>
         <div class="data-list">
@@ -31,6 +35,7 @@ import { CommonModule } from '@angular/common';
         </div>
       </div>
 
+      <!-- Индикатор накопленного прогресса. -->
       <div class="card progress-card">
         <h2 class="card-title">Общий прогресс</h2>
         <div class="progress-section">
@@ -46,11 +51,13 @@ import { CommonModule } from '@angular/common';
     </div>
   `,
   styles: [`
+    /* Ограничивает ширину содержимого профиля. */
     .profile-container {
       padding: 32px;
       max-width: 800px;
     }
 
+    /* Общий вид карточек и заголовков страницы. */
     .card {
       background: #ffffff;
       border-radius: 16px;
@@ -67,6 +74,7 @@ import { CommonModule } from '@angular/common';
       margin: 0 0 16px 0;
     }
 
+    /* Аватар, имя пользователя и статус выравниваются в одну строку. */
     .profile-header {
       display: flex;
       align-items: center;
@@ -114,6 +122,7 @@ import { CommonModule } from '@angular/common';
       color: #166534;
     }
 
+    /* Пары метки и значения формируют список личных данных. */
     .data-list {
       display: flex;
       flex-direction: column;
@@ -143,6 +152,7 @@ import { CommonModule } from '@angular/common';
       color: #1e293b;
     }
 
+    /* Полоса прогресса показывает долю выполненной цели. */
     .progress-section {
       display: flex;
       flex-direction: column;
@@ -181,6 +191,7 @@ import { CommonModule } from '@angular/common';
       text-align: center;
     }
 
+    /* Уменьшает внешние отступы карточек на мобильных экранах. */
     @media (max-width: 768px) {
       .profile-container {
         padding: 16px;
@@ -188,8 +199,11 @@ import { CommonModule } from '@angular/common';
     }
   `]
 })
+// Профиль в этой лабораторной статический: данные пока заданы в шаблоне.
 export class ProfileViewComponent implements OnInit {
+  // Компонент пока не требует дополнительных зависимостей.
   constructor() {}
 
+  // Точка жизненного цикла оставлена для будущей загрузки профиля.
   ngOnInit(): void {}
 }

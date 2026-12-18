@@ -1,3 +1,4 @@
+// Полное представление товара в приложении.
 export interface IProduct {
   id: number;
   name: string;
@@ -8,6 +9,7 @@ export interface IProduct {
   createdAt: Date;
 }
 
+// Допустимые категории товара.
 export enum ProductCategory {
   Electronics = 'Electronics',
   Clothing = 'Clothing',
@@ -16,6 +18,7 @@ export enum ProductCategory {
   Other = 'Other'
 }
 
+// Обязательные поля формы создания товара; id и дата назначаются сервисом.
 export interface IProductCreateRequest {
   name: string;
   description: string;
@@ -23,6 +26,7 @@ export interface IProductCreateRequest {
   category: ProductCategory;
 }
 
+// Для обновления поля необязательны, чтобы менять только выбранные свойства.
 export interface IProductUpdateRequest extends Partial<IProductCreateRequest> {
   id: number;
 }

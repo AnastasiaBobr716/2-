@@ -3,7 +3,9 @@ import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
+  // Корневой селектор, который Angular монтирует внутри index.html.
   selector: 'app-root',
+  // Компонент сам объявляет зависимости и может использоваться без NgModule.
   standalone: true,
   imports: [
     CommonModule,
@@ -12,13 +14,16 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
     RouterLinkActive
   ],
   template: `
+    <!-- Общая оболочка: навигация слева и активная страница справа. -->
     <div class="app-container">
+      <!-- Боковая панель остаётся общей для всех маршрутов. -->
       <aside class="sidebar">
         <div class="sidebar-brand">
           <span class="brand-logo">💪</span>
           <span class="brand-name">repit</span>
         </div>
 
+        <!-- Ссылки переключают страницы через Angular Router. -->
         <nav class="sidebar-nav">
           <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
             <span class="nav-icon">📅</span>
@@ -30,6 +35,7 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
           </a>
         </nav>
 
+        <!-- Быстрый переход к карточке профиля в боковой панели. -->
         <div class="sidebar-footer">
           <a routerLink="/profile" class="profile-link">
             <div class="profile-avatar">АК</div>
@@ -41,18 +47,21 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
         </div>
       </aside>
 
+      <!-- Router подставляет сюда компонент выбранного маршрута. -->
       <main class="app-main">
         <router-outlet></router-outlet>
       </main>
     </div>
   `,
   styles: [`
+    /* Основной каркас приложения делит окно на меню и область страницы. */
     .app-container {
       display: flex;
       min-height: 100vh;
       background: #f8fafc;
     }
 
+    /* Боковая панель фиксирует навигацию и растягивается на высоту окна. */
     .sidebar {
       width: 240px;
       background: #ffffff;
@@ -65,6 +74,7 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
       height: 100vh;
     }
 
+    /* Блок бренда и навигационные ссылки оформляют меню приложения. */
     .sidebar-brand {
       display: flex;
       align-items: center;
@@ -117,6 +127,7 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
       font-size: 18px;
     }
 
+    /* Нижняя карточка профиля отделена от основного меню. */
     .sidebar-footer {
       margin-top: auto;
       padding-top: 16px;
@@ -173,6 +184,7 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
       min-width: 0;
     }
 
+    /* На узких экранах меню становится верхней полосой страницы. */
     @media (max-width: 768px) {
       .app-container {
         flex-direction: column;
@@ -201,6 +213,8 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
     }
   `]
 })
+// Корневой компонент содержит только общие для приложения навигационные элементы.
 export class AppComponent {
+  // Название приложения, доступное как свойство шаблона.
   title = 'repit';
 }

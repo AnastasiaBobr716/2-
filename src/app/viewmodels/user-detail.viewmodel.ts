@@ -5,7 +5,9 @@ import { UserService } from '../services/user.service';
 import { BaseViewModel } from './base.viewmodel';
 
 @Injectable()
+// Состояние страницы конкретного пользователя и редактирования его профиля.
 export class UserDetailViewModel extends BaseViewModel implements OnDestroy {
+  // null означает, что пользователь ещё не загружен или уже удалён.
   private _userSubject = new BehaviorSubject<IUser | null>(null);
   private _isEditingSubject = new BehaviorSubject<boolean>(false);
   private _destroy$ = new Subject<void>();
@@ -13,6 +15,7 @@ export class UserDetailViewModel extends BaseViewModel implements OnDestroy {
   readonly user$: Observable<IUser | null> = this._userSubject.asObservable();
   readonly isEditing$: Observable<boolean> = this._isEditingSubject.asObservable();
 
+  // Список ролей используется формой редактирования.
   readonly roles = Object.values(UserRole);
 
   constructor(private userService: UserService) {
@@ -27,6 +30,7 @@ export class UserDetailViewModel extends BaseViewModel implements OnDestroy {
     return this._isEditingSubject.value;
   }
 
+  // Получает данные пользователя и публикует их для компонента.
   async loadUserAsync(id: number): Promise<void> {
     this.setLoading(true);
     this.clearError();
@@ -42,14 +46,17 @@ export class UserDetailViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Переключает форму в режим редактирования.
   startEditing(): void {
     this._isEditingSubject.next(true);
   }
 
+  // Закрывает редактирование без сохранения изменений.
   cancelEditing(): void {
     this._isEditingSubject.next(false);
   }
 
+  // Выбирает создание или обновление по наличию id в запросе.
   async saveUserAsync(request: IUserCreateRequest | IUserUpdateRequest): Promise<void> {
     this.setLoading(true);
     this.clearError();
@@ -71,6 +78,7 @@ export class UserDetailViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Удаляет пользователя и очищает текущее состояние страницы.
   async deleteUserAsync(id: number): Promise<void> {
     this.setLoading(true);
     this.clearError();
@@ -86,6 +94,7 @@ export class UserDetailViewModel extends BaseViewModel implements OnDestroy {
     }
   }
 
+  // Завершает Subject-ы при уничтожении ViewModel.
   ngOnDestroy(): void {
     this._destroy$.next();
     this._destroy$.complete();
