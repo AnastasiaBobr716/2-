@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Repit.Domain.Common;
 using Repit.Domain.Entities;
@@ -13,6 +14,7 @@ namespace Repit.Presentation.Controllers;
 
 /// <summary>
 /// CRUD-операции над пользователями.
+/// GET — публичные, POST/PUT/DELETE — под [Authorize] (требуется роль Admin).
 /// </summary>
 [ApiController]
 [Route("api/users")]
@@ -51,6 +53,7 @@ public class UsersController : ControllerBase
     /// <param name="search">Строка поиска по имени, фамилии или email.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpGet]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResponse<PaginatedResponse<UserResponseDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<UserResponseDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
@@ -97,6 +100,7 @@ public class UsersController : ControllerBase
     /// <param name="id">Идентификатор пользователя.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<UserResponseDto>>> GetById(int id, CancellationToken ct = default)
@@ -121,6 +125,7 @@ public class UsersController : ControllerBase
     /// <param name="dto">Данные пользователя.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<UserResponseDto>>> Create(
@@ -167,6 +172,7 @@ public class UsersController : ControllerBase
     /// <param name="dto">Новые данные.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse<UserResponseDto>), StatusCodes.Status404NotFound)]
@@ -229,6 +235,7 @@ public class UsersController : ControllerBase
     /// <param name="id">Идентификатор пользователя.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<bool>>> Delete(int id, CancellationToken ct = default)

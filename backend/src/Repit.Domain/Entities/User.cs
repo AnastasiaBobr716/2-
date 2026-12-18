@@ -16,8 +16,14 @@ public class User
     /// <summary>Фамилия.</summary>
     public string LastName { get; set; } = string.Empty;
 
-    /// <summary>Адрес электронной почты.</summary>
+    /// <summary>Адрес электронной почты (используется как логин).</summary>
     public string Email { get; set; } = string.Empty;
+
+    /// <summary>PBKDF2-SHA256 хеш пароля (Base64, 32 байта). NULL = логин запрещён.</summary>
+    public string? PasswordHash { get; set; }
+
+    /// <summary>Соль PBKDF2 (Base64, 16 байт). NULL = логин запрещён.</summary>
+    public string? PasswordSalt { get; set; }
 
     /// <summary>Роль пользователя.</summary>
     public UserRole Role { get; set; }

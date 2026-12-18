@@ -1,5 +1,28 @@
 @Repit_Presentation_HostAddress = http://localhost:5000
 
+### ── Авторизация (ЛР5) ─────────────────────────────────────────
+### Вход: выставляет HttpOnly-cookie access_token (демо-админ из 04_auth_schema.sql)
+# @name login
+POST {{Repit_Presentation_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@repit.local",
+  "password": "admin123"
+}
+
+### Текущий пользователь (нужна cookie access_token)
+GET {{Repit_Presentation_HostAddress}}/api/auth/me
+Accept: application/json
+
+### Выход: очищает cookie access_token
+POST {{Repit_Presentation_HostAddress}}/api/auth/logout
+
+### Примечание: все POST/PUT/PATCH/DELETE ниже требуют cookie access_token,
+### полученную после входа. GET-запросы публичны ([AllowAnonymous]).
+### Запись пользователей доступна только роли Admin (иначе 403).
+
+### ── Пользователи ──────────────────────────────────────────────
 ### Список пользователей (страница)
 GET {{Repit_Presentation_HostAddress}}/api/users?page=1&pageSize=10
 Accept: application/json
@@ -12,7 +35,7 @@ Accept: application/json
 GET {{Repit_Presentation_HostAddress}}/api/users/1
 Accept: application/json
 
-### Создать пользователя
+### Создать пользователя (только Admin)
 POST {{Repit_Presentation_HostAddress}}/api/users
 Content-Type: application/json
 
@@ -23,7 +46,7 @@ Content-Type: application/json
   "role": "User"
 }
 
-### Обновить пользователя
+### Обновить пользователя (только Admin)
 PUT {{Repit_Presentation_HostAddress}}/api/users/1
 Content-Type: application/json
 
@@ -35,14 +58,15 @@ Content-Type: application/json
   "isActive": true
 }
 
-### Удалить пользователя
+### Удалить пользователя (только Admin)
 DELETE {{Repit_Presentation_HostAddress}}/api/users/5
 
+### ── Продукты ──────────────────────────────────────────────────
 ### Список продуктов
 GET {{Repit_Presentation_HostAddress}}/api/products?page=1&pageSize=10
 Accept: application/json
 
-### Создать продукт
+### Создать продукт (любая аутентифицированная роль)
 POST {{Repit_Presentation_HostAddress}}/api/products
 Content-Type: application/json
 
@@ -54,11 +78,12 @@ Content-Type: application/json
   "inStock": true
 }
 
+### ── Упражнения ────────────────────────────────────────────────
 ### Список упражнений
 GET {{Repit_Presentation_HostAddress}}/api/exercises?page=1&pageSize=50
 Accept: application/json
 
-### Создать упражнение
+### Создать упражнение (user_id берётся из JWT, не из тела запроса)
 POST {{Repit_Presentation_HostAddress}}/api/exercises
 Content-Type: application/json
 

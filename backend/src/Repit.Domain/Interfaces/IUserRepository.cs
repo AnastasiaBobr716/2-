@@ -14,6 +14,9 @@ public interface IUserRepository
     /// <summary>Возвращает пользователя по идентификатору или null.</summary>
     Task<User?> GetByIdAsync(int id, CancellationToken ct);
 
+    /// <summary>Возвращает пользователя по email (без учёта регистра) или null.</summary>
+    Task<User?> GetByEmailAsync(string email, CancellationToken ct);
+
     /// <summary>Создаёт пользователя.</summary>
     Task<User> CreateAsync(User user, CancellationToken ct);
 

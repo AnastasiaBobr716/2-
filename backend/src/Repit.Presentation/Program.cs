@@ -2,10 +2,14 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Repit.Domain.Interfaces;
 using Repit.Domain.Services;
+using Repit.Infrastructure.Auth;
 using Repit.Infrastructure.Configuration;
 using Repit.Infrastructure.Persistence;
 using Repit.Presentation.Common;
@@ -50,7 +54,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
     };
 });
 
-// Swagger
+// Swagger (с поддержкой JWT)
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -58,7 +62,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Repit API",
         Version = "v1",
-        Description = "API приложения фитнес-трекинга repit (Лабораторная работа №4)."
+        Description = "API приложения фитнес-трекинга repit (Лабораторная работа №5 — авторизация)."
     });
 
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
@@ -69,9 +73,30 @@ builder.Services.AddSwaggerGen(options =>
     }
 
     options.SchemaFilter<EnumSchemaFilter>();
+
+    // Swagger: кнопка Authorize для JWT
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "JWT-токен. В реальной работе передаётся через HttpOnly-cookie 'access_token'."
+    });
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            },
+            Array.Empty<string>()
+        }
+    });
 });
 
-// CORS для Angular-фронтенда
+// CORS для Angular-фронтенда (с credentials для cookie)
 var frontendUrl = builder.Configuration["AppSettings:FrontendUrl"] ?? "http://localhost:4200";
 builder.Services.AddCors(options =>
 {
@@ -79,21 +104,49 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(frontendUrl)
             .AllowAnyHeader()
-            .AllowAnyMethod());
+            .AllowAnyMethod()
+            .AllowCredentials());   // ← обязательно для cookie
 });
 
-// === Persistence: PostgreSQL (EF Core + raw Npgsql) ===
+// === Persistence + Auth ===
 builder.Services.AddRepitStorage(builder.Configuration);
+
+// === JWT аутентификация ===
+var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
+    ?? throw new InvalidOperationException("Jwt секция не задана.");
+var tokenService = new JwtTokenService(Microsoft.Extensions.Options.Options.Create(jwtSettings));
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = tokenService.GetValidationParameters();
+        // Чтение JWT из HttpOnly-cookie 'access_token'
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = ctx =>
+            {
+                var token = ctx.Request.Cookies["access_token"];
+                if (!string.IsNullOrEmpty(token))
+                {
+                    ctx.Token = token;
+                }
+                return Task.CompletedTask;
+            }
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 // Доменные сервисы
 builder.Services.AddScoped<IUserDomainService, UserDomainService>();
 builder.Services.AddScoped<IExerciseDomainService, ExerciseDomainService>();
 
+// Валидация DTO
 builder.Services.AddValidatorsFromAssemblyContaining<CreateUserDtoValidator>();
 
 var app = builder.Build();
 
-// Pipeline
+// Pipeline (порядок важен!)
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
 
@@ -108,6 +161,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("Frontend");
+// аутентификация ДО авторизации и ДО MapControllers
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();

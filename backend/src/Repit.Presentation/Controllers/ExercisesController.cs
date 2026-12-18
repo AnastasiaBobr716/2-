@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Repit.Domain.Common;
 using Repit.Domain.Entities;
@@ -13,6 +14,8 @@ namespace Repit.Presentation.Controllers;
 
 /// <summary>
 /// CRUD-операции над упражнениями и управление статусом выполнения.
+/// GET — публичные, POST/PUT/PATCH/DELETE — под [Authorize].
+/// Создание/обновление используют ID аутентифицированного пользователя.
 /// </summary>
 [ApiController]
 [Route("api/exercises")]
@@ -21,6 +24,7 @@ public class ExercisesController : ControllerBase
 {
     private readonly IExerciseRepository _repository;
     private readonly IExerciseDomainService _domainService;
+    private readonly ICurrentUserService _currentUser;
     private readonly IValidator<CreateExerciseDto> _createValidator;
     private readonly IValidator<UpdateExerciseDto> _updateValidator;
 
@@ -29,16 +33,19 @@ public class ExercisesController : ControllerBase
     /// </summary>
     /// <param name="repository">Репозиторий упражнений.</param>
     /// <param name="domainService">Доменный сервис упражнений.</param>
+    /// <param name="currentUser">Сервис текущего аутентифицированного пользователя.</param>
     /// <param name="createValidator">Валидатор создания.</param>
     /// <param name="updateValidator">Валидатор обновления.</param>
     public ExercisesController(
         IExerciseRepository repository,
         IExerciseDomainService domainService,
+        ICurrentUserService currentUser,
         IValidator<CreateExerciseDto> createValidator,
         IValidator<UpdateExerciseDto> updateValidator)
     {
         _repository = repository;
         _domainService = domainService;
+        _currentUser = currentUser;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
     }
@@ -51,6 +58,7 @@ public class ExercisesController : ControllerBase
     /// <param name="search">Строка поиска по названию или описанию.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpGet]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResponse<PaginatedResponse<ExerciseResponseDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ExerciseResponseDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
@@ -97,6 +105,7 @@ public class ExercisesController : ControllerBase
     /// <param name="id">Идентификатор упражнения.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResponse<ExerciseResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<ExerciseResponseDto>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<ExerciseResponseDto>>> GetById(int id, CancellationToken ct = default)
@@ -116,11 +125,12 @@ public class ExercisesController : ControllerBase
     }
 
     /// <summary>
-    /// Создаёт новое упражнение.
+    /// Создаёт новое упражнение (залогиненный пользователь).
     /// </summary>
     /// <param name="dto">Данные упражнения.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpPost]
+    [Authorize]
     [ProducesResponseType(typeof(ApiResponse<ExerciseResponseDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse<ExerciseResponseDto>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<ExerciseResponseDto>>> Create(
@@ -133,8 +143,10 @@ public class ExercisesController : ControllerBase
             return BadRequest(ApiResponse<ExerciseResponseDto>.Fail(JoinErrors(validation)));
         }
 
+        // ID владельца берётся из аутентифицированного пользователя, а не из тела запроса.
         var exercise = new Exercise
         {
+            UserId = _currentUser.UserId,
             Name = dto.Name,
             Description = dto.Description,
             Sets = dto.Sets,
@@ -154,12 +166,13 @@ public class ExercisesController : ControllerBase
     }
 
     /// <summary>
-    /// Полностью обновляет упражнение.
+    /// Полностью обновляет упражнение (залогиненный пользователь).
     /// </summary>
     /// <param name="id">Идентификатор упражнения.</param>
     /// <param name="dto">Новые данные.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpPut("{id:int}")]
+    [Authorize]
     [ProducesResponseType(typeof(ApiResponse<ExerciseResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<ExerciseResponseDto>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse<ExerciseResponseDto>), StatusCodes.Status404NotFound)]
@@ -187,9 +200,11 @@ public class ExercisesController : ControllerBase
             return NotFound(ApiResponse<ExerciseResponseDto>.Fail($"Упражнение с ID {id} не найдено."));
         }
 
+        // UserId сохраняется от владельца; менять владельца нельзя через этот эндпоинт.
         var exercise = new Exercise
         {
             Id = id,
+            UserId = existing.UserId,
             Name = dto.Name ?? existing.Name,
             Description = dto.Description ?? existing.Description,
             Sets = dto.Sets ?? existing.Sets,
@@ -210,11 +225,12 @@ public class ExercisesController : ControllerBase
     }
 
     /// <summary>
-    /// Переключает статус выполнения упражнения.
+    /// Переключает статус выполнения упражнения (залогиненный пользователь).
     /// </summary>
     /// <param name="id">Идентификатор упражнения.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpPatch("{id:int}/toggle-complete")]
+    [Authorize]
     [ProducesResponseType(typeof(ApiResponse<ExerciseResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<ExerciseResponseDto>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse<ExerciseResponseDto>), StatusCodes.Status404NotFound)]
@@ -242,11 +258,12 @@ public class ExercisesController : ControllerBase
     }
 
     /// <summary>
-    /// Удаляет упражнение.
+    /// Удаляет упражнение (залогиненный пользователь).
     /// </summary>
     /// <param name="id">Идентификатор упражнения.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpDelete("{id:int}")]
+    [Authorize]
     [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<bool>>> Delete(int id, CancellationToken ct = default)

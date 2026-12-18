@@ -9,14 +9,12 @@ namespace Repit.Infrastructure.Repositories.Postgres;
 
 /// <summary>
 /// Raw SQL реализация репозитория упражнений через ADO.NET (Npgsql).
+/// Начиная с лабы №5 хак DefaultUserId=1 удалён — UserId берётся
+/// аутентифицированным контроллером из ICurrentUserService и передаётся в Exercise.
 /// Все параметры передаются через NpgsqlParameter — защита от SQL-инъекций.
 /// </summary>
 public class NpgsqlExerciseRepository : IExerciseRepository
 {
-    // Аутентификация в приложении пока не реализована, поэтому упражнения,
-    // созданные без явного владельца (UserId = 0), привязываются к демо-пользователю id = 1.
-    private const int DefaultUserId = 1;
-
     private readonly NpgsqlDataSource _dataSource;
     private readonly AppSettingsOptions _options;
 
@@ -109,7 +107,6 @@ public class NpgsqlExerciseRepository : IExerciseRepository
         await using var conn = await _dataSource.OpenConnectionAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = sql;
-        exercise.UserId = NormalizeUserId(exercise.UserId);
         AddExerciseParams(cmd, exercise);
 
         var newId = Convert.ToInt32(await cmd.ExecuteScalarAsync(ct));
@@ -129,7 +126,6 @@ public class NpgsqlExerciseRepository : IExerciseRepository
         await using var conn = await _dataSource.OpenConnectionAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = sql;
-        exercise.UserId = NormalizeUserId(exercise.UserId);
         AddExerciseParams(cmd, exercise);
         cmd.Parameters.AddWithValue("id", exercise.Id);
 
@@ -150,11 +146,9 @@ public class NpgsqlExerciseRepository : IExerciseRepository
         return await cmd.ExecuteNonQueryAsync(ct) > 0;
     }
 
-    private static int NormalizeUserId(int userId) => userId > 0 ? userId : DefaultUserId;
-
     private static void AddExerciseParams(NpgsqlCommand cmd, Exercise e)
     {
-        cmd.Parameters.AddWithValue("userId", NormalizeUserId(e.UserId));
+        cmd.Parameters.AddWithValue("userId", e.UserId);
         cmd.Parameters.AddWithValue("name", e.Name);
         cmd.Parameters.AddWithValue("desc", e.Description);
         cmd.Parameters.AddWithValue("sets", e.Sets);

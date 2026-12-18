@@ -18,12 +18,21 @@ public class ExercisesControllerTests
 {
     private readonly IExerciseRepository _repository = Substitute.For<IExerciseRepository>();
     private readonly IExerciseDomainService _domainService = Substitute.For<IExerciseDomainService>();
+    private readonly ICurrentUserService _currentUser = Substitute.For<ICurrentUserService>();
 
-    private ExercisesController CreateController() => new(
-        _repository,
-        _domainService,
-        new CreateExerciseDtoValidator(),
-        new UpdateExerciseDtoValidator());
+    private ExercisesController CreateController()
+    {
+        _currentUser.UserId.Returns(1);
+        _currentUser.IsAuthenticated.Returns(true);
+        _currentUser.Role.Returns("Admin");
+
+        return new ExercisesController(
+            _repository,
+            _domainService,
+            _currentUser,
+            new CreateExerciseDtoValidator(),
+            new UpdateExerciseDtoValidator());
+    }
 
     /// <summary>
     /// PATCH toggle-complete возвращает 200 и обновлённое упражнение.

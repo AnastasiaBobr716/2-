@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Repit.Domain.Common;
 using Repit.Domain.Entities;
@@ -11,6 +12,7 @@ namespace Repit.Presentation.Controllers;
 
 /// <summary>
 /// CRUD-операции над продуктами.
+/// GET — публичные, POST/PUT/DELETE — под [Authorize].
 /// </summary>
 [ApiController]
 [Route("api/products")]
@@ -45,6 +47,7 @@ public class ProductsController : ControllerBase
     /// <param name="search">Строка поиска по названию или описанию.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpGet]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResponse<PaginatedResponse<ProductResponseDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ProductResponseDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
@@ -91,6 +94,7 @@ public class ProductsController : ControllerBase
     /// <param name="id">Идентификатор продукта.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResponse<ProductResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<ProductResponseDto>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<ProductResponseDto>>> GetById(int id, CancellationToken ct = default)
@@ -115,6 +119,7 @@ public class ProductsController : ControllerBase
     /// <param name="dto">Данные продукта.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpPost]
+    [Authorize]
     [ProducesResponseType(typeof(ApiResponse<ProductResponseDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse<ProductResponseDto>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<ProductResponseDto>>> Create(
@@ -152,6 +157,7 @@ public class ProductsController : ControllerBase
     /// <param name="dto">Новые данные.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpPut("{id:int}")]
+    [Authorize]
     [ProducesResponseType(typeof(ApiResponse<ProductResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<ProductResponseDto>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse<ProductResponseDto>), StatusCodes.Status404NotFound)]
@@ -205,6 +211,7 @@ public class ProductsController : ControllerBase
     /// <param name="id">Идентификатор продукта.</param>
     /// <param name="ct">Токен отмены.</param>
     [HttpDelete("{id:int}")]
+    [Authorize]
     [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<bool>>> Delete(int id, CancellationToken ct = default)

@@ -67,6 +67,14 @@ public class EfUserRepository : IUserRepository
     }
 
     /// <inheritdoc />
+    public async Task<User?> GetByEmailAsync(string email, CancellationToken ct)
+    {
+        var normalized = email.Trim().ToLowerInvariant();
+        return await _db.Users.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == normalized, ct);
+    }
+
+    /// <inheritdoc />
     public async Task<User> CreateAsync(User user, CancellationToken ct)
     {
         if (user.CreatedAt == default)
@@ -90,6 +98,8 @@ public class EfUserRepository : IUserRepository
         existing.Email = user.Email;
         existing.Role = user.Role;
         existing.IsActive = user.IsActive;
+        existing.PasswordHash = user.PasswordHash ?? existing.PasswordHash;
+        existing.PasswordSalt = user.PasswordSalt ?? existing.PasswordSalt;
 
         await _db.SaveChangesAsync(ct);
         return existing;

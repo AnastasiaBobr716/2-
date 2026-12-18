@@ -3,6 +3,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Repit.Domain.Interfaces;
+using Repit.Infrastructure.Auth;
+using Repit.Infrastructure.Configuration;
 using Repit.Infrastructure.Persistence.Ef;
 using Repit.Infrastructure.Repositories.Ef;
 using Repit.Infrastructure.Repositories.Postgres;
@@ -10,13 +12,13 @@ using Repit.Infrastructure.Repositories.Postgres;
 namespace Repit.Infrastructure.Persistence;
 
 /// <summary>
-/// Регистрация persistence-слоя: NpgsqlDataSource, RepitDbContext, репозитории.
+/// Регистрация persistence-слоя и подсистемы аутентификации.
 /// </summary>
 public static class StorageServiceCollectionExtensions
 {
     /// <summary>
-    /// Подключает PostgreSQL: регистрирует источник данных Npgsql, EF Core DbContext
-    /// и реализации репозиториев.
+    /// Подключает PostgreSQL: регистрирует источник данных Npgsql, EF Core DbContext,
+    /// реализации репозиториев и сервисы аутентификации (PBKDF2/JWT/текущий пользователь).
     /// </summary>
     /// <param name="services">Коллекция сервисов DI.</param>
     /// <param name="configuration">Конфигурация приложения.</param>
@@ -38,6 +40,14 @@ public static class StorageServiceCollectionExtensions
         services.AddScoped<IUserRepository, EfUserRepository>();
         services.AddScoped<IProductRepository, EfProductRepository>();
         services.AddScoped<IExerciseRepository, NpgsqlExerciseRepository>();
+
+        // ── Auth (лаба №5) ──
+        services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
+        services.AddSingleton<JwtTokenService>();
+        services.AddScoped<IPasswordHasher, PasswordHasher>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
 
         return services;
     }

@@ -20,6 +20,7 @@ services:
       - ./backend/db/01_create_database.sql:/docker-entrypoint-initdb.d/01_create_database.sql:ro
       - ./backend/db/02_schema.sql:/docker-entrypoint-initdb.d/02_schema.sql:ro
       - ./backend/db/03_seed_demo.sql:/docker-entrypoint-initdb.d/03_seed_demo.sql:ro
+      - ./backend/db/04_auth_schema.sql:/docker-entrypoint-initdb.d/04_auth_schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d repit"]
       interval: 5s

@@ -37,6 +37,8 @@ public class RepitDbContext : DbContext
             e.Property(u => u.LastName).HasColumnName("last_name").HasMaxLength(50).IsRequired();
             e.Property(u => u.Email).HasColumnName("email").HasMaxLength(254).IsRequired();
             e.HasIndex(u => u.Email).IsUnique();
+            e.Property(u => u.PasswordHash).HasColumnName("password_hash");
+            e.Property(u => u.PasswordSalt).HasColumnName("password_salt");
             e.Property(u => u.Role).HasColumnName("role").HasConversion<int>();
             e.Property(u => u.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
             e.Property(u => u.IsActive).HasColumnName("is_active");

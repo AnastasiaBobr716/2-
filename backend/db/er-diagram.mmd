@@ -5,6 +5,8 @@ erDiagram
         varchar first_name
         varchar last_name
         varchar email UK
+        text password_hash "NULL=new"
+        text password_salt "NULL=new"
         int role
         timestamptz created_at
         boolean is_active
