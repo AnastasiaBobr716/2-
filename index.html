@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f1f7fc">
+    <link rel="icon" href="data:,">
+    <title>Сегодня — repit</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="index.html" aria-label="repit — главная">
+          <span class="brand-mark" aria-hidden="true">▥</span>
+          <span>repit</span>
+        </a>
+        <nav class="primary-nav" aria-label="Основная навигация">
+          <a class="nav-link is-active" href="index.html" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">⌂</span> Сегодня
+          </a>
+          <a class="nav-link" href="profile.html">
+            <span class="nav-icon" aria-hidden="true">♙</span> Профиль
+          </a>
+        </nav>
+        <div class="sidebar-bottom">
+          <section class="habit-prompt">
+            <span class="habit-icon" aria-hidden="true">✧</span>
+            <h2>Новая привычка</h2>
+            <p>Тренируйтесь 3 дня подряд, чтобы начать серию.</p>
+          </section>
+          <a class="mini-profile" href="profile.html">
+            <span class="avatar avatar-small">АК</span>
+            <span><strong>Алексей</strong><small>Ваш профиль</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </a>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow" id="today-date">ПЯТНИЦА, 16 АВГУСТА</p>
+            <h1>Доброе утро, Алексей</h1>
+          </div>
+          <button class="button button-primary" type="button" data-open-dialog>
+            <span aria-hidden="true">＋</span> Добавить упражнение
+          </button>
+        </header>
+
+        <div class="dashboard-grid">
+          <div class="dashboard-main">
+            <section class="completion-card" aria-labelledby="completion-title">
+              <div>
+                <p class="eyebrow eyebrow-light">ПЛАН НА СЕГОДНЯ</p>
+                <h2 id="completion-title">Тренировка завершена</h2>
+                <p class="muted-light"><span data-completed-count>4</span> из <span data-total-count>4</span> упражнений выполнено</p>
+              </div>
+              <div class="completion-ring" role="img" aria-label="100 процентов готово">
+                <strong data-completion-percent>100%</strong>
+                <span>ГОТОВО</span>
+              </div>
+            </section>
+
+            <section class="activity-section" aria-labelledby="activity-title">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">АКТИВНОСТЬ</p>
+                  <h2 id="activity-title">Эта неделя</h2>
+                </div>
+                <a class="text-link" href="profile.html">Весь прогресс <span aria-hidden="true">→</span></a>
+              </div>
+              <div class="week-grid" aria-label="Активность за неделю">
+                <div class="day-card"><span>ПН</span><strong>12</strong><i style="--activity: 74%"></i></div>
+                <div class="day-card"><span>ВТ</span><strong>13</strong><i style="--activity: 58%"></i></div>
+                <div class="day-card"><span>СР</span><strong>14</strong><i style="--activity: 92%"></i></div>
+                <div class="day-card"><span>ЧТ</span><strong>15</strong><i style="--activity: 35%"></i></div>
+                <div class="day-card is-today"><span>ПТ</span><strong>16</strong><i style="--activity: 100%"></i></div>
+                <div class="day-card"><span>СБ</span><strong>17</strong><i style="--activity: 8%"></i></div>
+                <div class="day-card"><span>ВС</span><strong>18</strong><i style="--activity: 8%"></i></div>
+              </div>
+            </section>
+
+            <section class="exercise-section" aria-labelledby="exercise-title">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">ТРЕНИРОВКА</p>
+                  <h2 id="exercise-title">Упражнения на сегодня</h2>
+                </div>
+                <span class="muted" data-progress-label>4/4 выполнено</span>
+              </div>
+              <ul class="exercise-list" data-exercise-list>
+                <li class="exercise-card is-done">
+                  <span class="exercise-number">01</span><span class="exercise-icon" aria-hidden="true">♧</span>
+                  <span class="exercise-info"><strong>Приседания</strong><small>3 подхода · 12 повторений</small></span>
+                  <button class="button button-done" type="button" aria-pressed="true"><span aria-hidden="true">✓</span> Готово</button>
+                </li>
+                <li class="exercise-card is-done">
+                  <span class="exercise-number">02</span><span class="exercise-icon" aria-hidden="true">⌁</span>
+                  <span class="exercise-info"><strong>Планка</strong><small>3 подхода · 30 секунд</small></span>
+                  <button class="button button-done" type="button" aria-pressed="true"><span aria-hidden="true">✓</span> Готово</button>
+                </li>
+                <li class="exercise-card is-done">
+                  <span class="exercise-number">03</span><span class="exercise-icon" aria-hidden="true">↗</span>
+                  <span class="exercise-info"><strong>Отжимания</strong><small>3 подхода · 10 повторений</small></span>
+                  <button class="button button-done" type="button" aria-pressed="true"><span aria-hidden="true">✓</span> Готово</button>
+                </li>
+                <li class="exercise-card is-done">
+                  <span class="exercise-number">04</span><span class="exercise-icon" aria-hidden="true">◷</span>
+                  <span class="exercise-info"><strong>Растяжка</strong><small>2 подхода · 1 минута</small></span>
+                  <button class="button button-done" type="button" aria-pressed="true"><span aria-hidden="true">✓</span> Готово</button>
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <aside class="dashboard-side" aria-label="Сводка активности">
+            <section class="streak-card">
+              <span class="icon-tile" aria-hidden="true">✧</span>
+              <span class="streak-record">РЕКОРД: 12 ДНЕЙ</span>
+              <strong class="streak-number">7</strong>
+              <span class="streak-caption">дней подряд</span>
+              <p>Не останавливайтесь — до нового рекорда осталось 5 дней.</p>
+              <div class="streak-dots" aria-label="7 дней серии">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i class="is-complete">✓</i>
+              </div>
+            </section>
+            <section class="stats-card">
+              <a class="stats-title" href="profile.html">Показатели <span aria-hidden="true">›</span></a>
+              <div class="stat-row"><span class="stat-icon" aria-hidden="true">◷</span><span><small>Время сегодня</small><strong>24 мин</strong></span></div>
+              <div class="stat-row"><span class="stat-icon" aria-hidden="true">◎</span><span><small>Всего тренировок</small><strong>28</strong></span></div>
+              <div class="stat-row"><span class="stat-icon" aria-hidden="true">▥</span><span><small>За эту неделю</small><strong>4 тренировки</strong></span></div>
+            </section>
+            <section class="tip-card">
+              <span class="tip-sparkle" aria-hidden="true">✧</span>
+              <p class="eyebrow">СОВЕТ ДНЯ</p>
+              <h2>Маленькие шаги — большой результат</h2>
+              <p>Регулярность важнее интенсивности. Вы отлично справляетесь!</p>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="exercise-dialog" data-exercise-dialog>
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Закрыть">×</button></form>
+      <p class="eyebrow">ПЛАН НА СЕГОДНЯ</p>
+      <h2>Новое упражнение</h2>
+      <form data-add-exercise>
+        <label>Название<input name="name" required maxlength="48" placeholder="Например, выпады"></label>
+        <label>Описание<input name="details" maxlength="64" placeholder="3 подхода · 10 повторений"></label>
+        <button class="button button-primary dialog-submit" type="submit">Добавить в план</button>
+      </form>
+    </dialog>
+  </body>
+</html>

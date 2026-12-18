@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f1f7fc">
+    <link rel="icon" href="data:,">
+    <title>Профиль — repit</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="index.html" aria-label="repit — главная">
+          <span class="brand-mark" aria-hidden="true">▥</span><span>repit</span>
+        </a>
+        <nav class="primary-nav" aria-label="Основная навигация">
+          <a class="nav-link" href="index.html"><span class="nav-icon" aria-hidden="true">⌂</span> Сегодня</a>
+          <a class="nav-link is-active" href="profile.html" aria-current="page"><span class="nav-icon" aria-hidden="true">♙</span> Профиль</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <section class="habit-prompt">
+            <span class="habit-icon" aria-hidden="true">✧</span>
+            <h2>Новая привычка</h2>
+            <p>Тренируйтесь 3 дня подряд, чтобы начать серию.</p>
+          </section>
+          <a class="mini-profile" href="profile.html" aria-current="page">
+            <span class="avatar avatar-small">АК</span>
+            <span><strong>Алексей</strong><small>Ваш профиль</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </a>
+        </div>
+      </aside>
+
+      <main class="main-content profile-content">
+        <header class="page-header">
+          <div><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h1>Профиль</h1></div>
+          <button class="button button-primary" type="button" data-edit-profile><span aria-hidden="true">♙</span> Редактировать</button>
+        </header>
+
+        <section class="profile-hero" aria-label="Информация о профиле">
+          <span class="avatar avatar-large">АК</span>
+          <div class="profile-intro">
+            <p class="eyebrow eyebrow-light"><span class="online-dot"></span> АКТИВНЫЙ ПРОФИЛЬ</p>
+            <h2 data-profile-name>Алексей Крылов</h2>
+            <p class="muted-light">С нами с апреля 2024 · 28 тренировок</p>
+          </div>
+          <div class="level-score"><span>УРОВЕНЬ</span><strong>05</strong></div>
+        </section>
+
+        <div class="profile-grid">
+          <section class="personal-section" aria-labelledby="personal-title">
+            <p class="eyebrow">ОСНОВНОЕ</p>
+            <h2 id="personal-title">Личные данные</h2>
+            <form class="personal-card" data-profile-form>
+              <label>ИМЯ И ФАМИЛИЯ<input name="name" value="Алексей Крылов" disabled></label>
+              <label>ЭЛЕКТРОННАЯ ПОЧТА<input name="email" type="email" value="alexey@example.com" disabled></label>
+              <label>ГЛАВНАЯ ЦЕЛЬ
+                <select name="goal" disabled>
+                  <option>Поддерживать форму</option><option>Набрать мышечную массу</option><option>Стать выносливее</option><option>Снизить вес</option>
+                </select>
+              </label>
+              <label>ТРЕНИРОВОК В НЕДЕЛЮ
+                <select name="frequency" disabled>
+                  <option>4 тренировки</option><option>2 тренировки</option><option>3 тренировки</option><option>5 тренировок</option><option>6 тренировок</option>
+                </select>
+              </label>
+              <button class="button button-primary profile-save" type="submit" hidden>Сохранить изменения</button>
+              <p class="form-message" data-profile-message role="status"></p>
+            </form>
+          </section>
+
+          <aside class="profile-aside">
+            <section class="progress-card">
+              <p class="eyebrow eyebrow-light">ОБЩИЙ ПРОГРЕСС</p>
+              <p class="progress-number"><strong>82</strong><span>/100</span></p>
+              <h2>Отличный темп</h2>
+              <p>Вы выполнили 86% недельной цели. Осталась всего одна тренировка.</p>
+              <div class="progress-track"><span></span></div>
+            </section>
+            <section class="achievements-card">
+              <h2>Ваши достижения</h2>
+              <div class="achievement-row"><span class="achievement-icon" aria-hidden="true">✧</span><span><strong>Неделя в ритме</strong><small>7 дней подряд</small></span></div>
+              <div class="achievement-row"><span class="achievement-icon" aria-hidden="true">◎</span><span><strong>Первые шаги</strong><small>10 тренировок завершено</small></span></div>
+              <div class="achievement-row"><span class="achievement-icon" aria-hidden="true">▥</span><span><strong>Постоянство</strong><small>4 тренировки за неделю</small></span></div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
