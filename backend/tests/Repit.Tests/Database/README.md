@@ -12,5 +12,7 @@ dotnet test backend/Repit.sln --configuration Release
 ```
 
 Не указывайте рабочую базу: тест проверяет имя БД и работает только с repit_test.
-В GitHub Actions пароль передаётся из Secret TEST_DB_PASSWORD; его нужно добавить в
-Settings → Secrets and variables → Actions → New repository secret.
+
+В GitHub Actions можно задать repository secrets TEST_DB_USERNAME и TEST_DB_PASSWORD.
+Если они не заданы, workflow использует отдельные временные учётные данные postgres/postgres
+только для эфемерного PostgreSQL-контейнера CI.
