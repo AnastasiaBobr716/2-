@@ -1,6 +1,6 @@
 # repit — фитнес-трекер (Angular + ASP.NET Core 8 + PostgreSQL 16)
 
-Проект лабораторной работы №5: SPA-приложение **repit** на Angular 17 (MVVM) и REST API на **ASP.NET Core 8** (архитектура **DDD**) с хранением данных в **PostgreSQL 16**. Пользователи и продукты работают через **EF Core 8** (`Npgsql.EntityFrameworkCore.PostgreSQL`), упражнения — через raw SQL / ADO.NET (**Npgsql**). Схема БД приведена к 3НФ.
+Продолжение проекта лабораторных работ **repit**: SPA на Angular 17 (MVVM), REST API на **ASP.NET Core 8** (DDD) и **PostgreSQL 16**. Пользователи и продукты работают через **EF Core 8** (`Npgsql.EntityFrameworkCore.PostgreSQL`), упражнения — через raw SQL / ADO.NET (**Npgsql**). В лабораторной работе №6 расширено автоматическое тестирование авторизации, добавленной в лабораторной работе №5.
 
 В лабораторной работе №5 добавлена **подсистема авторизации**: хеширование паролей **PBKDF2-SHA256** (100000 итераций, 16-байтная соль, 32-байтный хеш, Base64), **JWT** в **HttpOnly-cookie** `access_token`, ролевая защита эндпоинтов (`[Authorize]` / `[AllowAnonymous]`) и клиентская часть (страница входа, `AuthService`, интерцептор, `authGuard`).
 
@@ -18,7 +18,7 @@
 │   │   ├── Repit.Domain/          # сущности, value objects, интерфейсы, доменные сервисы
 │   │   ├── Repit.Infrastructure/  # EF Core DbContext и репозитории, raw SQL Npgsql, Auth (PBKDF2/JWT)
 │   │   └── Repit.Presentation/    # контроллеры, DTO, валидация, middleware, Swagger
-│   ├── tests/Repit.Tests/         # xUnit + NSubstitute (15 тестов)
+│   ├── tests/Repit.Tests/         # xUnit + NSubstitute (49 тестов, включая Auth)
 │   └── Repit.sln
 ├── frontend/                      # Angular 17 SPA
 │   └── src/app/                   # модели, сервисы (HttpClient), ViewModel, представления, auth
@@ -134,7 +134,7 @@ cd backend
 dotnet test
 ```
 
-15 тестов xUnit + NSubstitute покрывают доменные сервисы (`ExerciseDomainService`, `UserDomainService`) и контроллеры (`UsersController`, `ExercisesController`). Репозитории в тестах подменяются через NSubstitute, а `ExercisesController` получает тестовый `ICurrentUserService`, поэтому для запуска тестов PostgreSQL не требуется.
+49 тестов xUnit + NSubstitute покрывают доменные сервисы, контроллеры и авторизацию. Добавленные тесты Auth проверяют PBKDF2-хеширование и его границы, сценарии входа, подпись и claims JWT, флаги cookie для разных окружений, выход и получение текущего пользователя. Репозитории и сервисы в тестах подменяются через NSubstitute, поэтому PostgreSQL для запуска не требуется.
 
 ## Авторизация (ЛР5)
 
