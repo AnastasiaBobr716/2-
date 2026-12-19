@@ -1,0 +1,45 @@
+// Сбрасывает браузерные отступы и включает предсказуемую модель размеров.
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+// Базовая типографика, цвета и сглаживание для всего приложения.
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f8fafc;
+  color: #1e293b;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// Формы наследуют шрифт страницы, а кнопки сохраняют курсор действия.
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input {
+  font-family: inherit;
+}
+
+// Ссылки используют общую цветовую схему, списки — без маркеров.
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+// Изображения не выходят за границы контейнеров и сохраняют пропорции.
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
